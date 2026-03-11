@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGCS – Code to the Moon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #3a8fff;
+      --purple: #8b5cf6;
+      --indigo: #6366f1;
+      --cyan: #22d3ee;
+      --pink: #c084fc;
+      --dark: #03020d;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(99,102,241,0.25);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: #e2e8f0; overflow-x: hidden; line-height: 1.7; }
+
+    /* STARFIELD */
+    #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(ellipse at 20% 20%, #0d0730 0%, #03020d 60%); }
+    #stars::before, #stars::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 10% 15%, #fff 0%, transparent 100%), radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,0.7) 0%, transparent 100%), radial-gradient(1.5px 1.5px at 40% 10%, rgba(255,255,255,0.9) 0%, transparent 100%), radial-gradient(1px 1px at 60% 30%, rgba(255,255,255,0.6) 0%, transparent 100%), radial-gradient(1px 1px at 75% 55%, rgba(255,255,255,0.8) 0%, transparent 100%), radial-gradient(1.5px 1.5px at 85% 20%, rgba(255,255,255,0.9) 0%, transparent 100%), radial-gradient(1px 1px at 95% 70%, rgba(255,255,255,0.5) 0%, transparent 100%), radial-gradient(1px 1px at 5% 80%, rgba(255,255,255,0.7) 0%, transparent 100%), radial-gradient(1px 1px at 50% 90%, rgba(255,255,255,0.6) 0%, transparent 100%), radial-gradient(1.5px 1.5px at 30% 65%, rgba(255,255,255,0.8) 0%, transparent 100%), radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.5) 0%, transparent 100%), radial-gradient(1px 1px at 15% 50%, rgba(255,255,255,0.7) 0%, transparent 100%); animation: twinkle 8s infinite alternate; }
+    #stars::after { background-image: radial-gradient(1px 1px at 18% 25%, rgba(100,180,255,0.9) 0%, transparent 100%), radial-gradient(1px 1px at 45% 70%, rgba(180,100,255,0.8) 0%, transparent 100%), radial-gradient(1px 1px at 80% 40%, rgba(100,220,255,0.7) 0%, transparent 100%), radial-gradient(1px 1px at 62% 15%, rgba(255,255,255,0.9) 0%, transparent 100%), radial-gradient(1px 1px at 33% 85%, rgba(255,255,255,0.6) 0%, transparent 100%), radial-gradient(1.5px 1.5px at 90% 10%, rgba(255,255,255,0.8) 0%, transparent 100%), radial-gradient(1px 1px at 7% 35%, rgba(255,255,255,0.5) 0%, transparent 100%); animation-delay: 3s; }
+    @keyframes twinkle { 0%{opacity:.7} 100%{opacity:1} }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 5vw; background: rgba(3,2,13,0.75); backdrop-filter: blur(18px); border-bottom: 1px solid var(--border); }
+    .nav-logo { display: flex; align-items: center; gap: .7rem; }
+    .nav-logo img { height: 52px; width: 52px; object-fit: contain; }
+    .nav-logo span { font-family: 'Orbitron', monospace; font-size: .85rem; font-weight: 700; background: linear-gradient(90deg, var(--blue), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: .05em; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { font-family: 'Rajdhani', sans-serif; font-weight: 500; font-size: .9rem; color: #a0aec0; text-decoration: none; letter-spacing: .06em; text-transform: uppercase; transition: color .2s; }
+    .nav-links a:hover { color: var(--cyan); }
+
+    section { position: relative; z-index: 1; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 5vw; }
+
+    /* HERO */
+    #hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 120px 5vw 80px; }
+    .hero-badge { display: inline-flex; align-items: center; gap: .5rem; background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.4); border-radius: 999px; padding: .35rem 1.1rem; font-family: 'Rajdhani', sans-serif; font-size: .8rem; font-weight: 600; letter-spacing: .1em; color: var(--indigo); text-transform: uppercase; margin-bottom: 2rem; animation: fadeUp .8s ease both; }
+    .hero-badge svg { width: 14px; height: 14px; }
+    h1.hero-title { font-family: 'Orbitron', monospace; font-size: clamp(2rem, 5vw, 3.8rem); font-weight: 900; line-height: 1.12; letter-spacing: -.01em; margin-bottom: 1rem; background: linear-gradient(135deg, #fff 0%, var(--cyan) 40%, var(--purple) 80%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: fadeUp .8s .15s ease both; }
+    .hero-acronym { font-family: 'Orbitron', monospace; font-size: clamp(3.5rem, 10vw, 7rem); font-weight: 900; letter-spacing: .08em; background: linear-gradient(90deg, var(--blue) 0%, var(--purple) 50%, var(--pink) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: block; filter: drop-shadow(0 0 30px rgba(99,102,241,0.5)); animation: fadeUp .8s .05s ease both; }
+    .hero-tagline { font-size: 1.1rem; color: #94a3b8; max-width: 600px; margin: 1.5rem auto 0; animation: fadeUp .8s .3s ease both; }
+    .hero-cta { margin-top: 2.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; animation: fadeUp .8s .45s ease both; }
+    .btn-primary { display: inline-flex; align-items: center; gap: .5rem; background: linear-gradient(135deg, var(--blue), var(--purple)); color: #fff; border: none; cursor: pointer; padding: .85rem 2rem; border-radius: 8px; font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; box-shadow: 0 0 30px rgba(99,102,241,0.4); transition: box-shadow .2s, transform .2s; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(99,102,241,0.6); }
+    .btn-outline { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid var(--border); color: #a0aec0; padding: .85rem 2rem; border-radius: 8px; font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; transition: border-color .2s, color .2s; }
+    .btn-outline:hover { border-color: var(--indigo); color: #fff; }
+    .hero-rocket { margin: 3rem auto 0; animation: fadeUp .8s .6s ease both, float 4s ease-in-out infinite 1.5s; width: 260px; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-18px)} }
+    .orbit-ring { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 560px; height: 560px; border-radius: 50%; border: 1px solid rgba(99,102,241,0.1); pointer-events: none; animation: spin 40s linear infinite; }
+    .orbit-ring::before { content: ''; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+    /* HEADINGS */
+    .section-label { font-family: 'Rajdhani', sans-serif; font-size: .75rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--indigo); margin-bottom: .6rem; }
+    h2.section-title { font-family: 'Orbitron', monospace; font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700; line-height: 1.2; background: linear-gradient(90deg, #fff 40%, var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem; }
+    .section-divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 99px; margin-bottom: 2.5rem; }
+
+    /* PROBLEM */
+    #problem { padding: 100px 0; background: linear-gradient(180deg, transparent, rgba(30,10,60,0.3) 50%, transparent); }
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; transition: border-color .2s, transform .2s; }
+    .stat-card:hover { border-color: rgba(99,102,241,0.5); transform: translateX(6px); }
+    .stat-icon { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .stat-icon.red { background: rgba(239,68,68,0.15); } .stat-icon.orange { background: rgba(249,115,22,0.15); } .stat-icon.yellow { background: rgba(234,179,8,0.15); }
+    .stat-card p { font-size: .9rem; color: #94a3b8; line-height: 1.5; }
+    .stat-card strong { display: block; color: #e2e8f0; margin-bottom: .2rem; font-size: 1rem; }
+
+    /* SOLUTION */
+    #solution { padding: 100px 0; }
+    .solution-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 3rem; position: relative; overflow: hidden; }
+    .solution-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--blue), var(--purple), var(--pink)); }
+    .solution-text { font-size: 1.05rem; color: #cbd5e1; margin-bottom: 2rem; }
+    .feature-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; list-style: none; }
+    .feature-item { display: flex; align-items: flex-start; gap: .75rem; background: rgba(99,102,241,0.07); border: 1px solid rgba(99,102,241,0.15); border-radius: 10px; padding: 1rem; transition: background .2s, border-color .2s; }
+    .feature-item:hover { background: rgba(99,102,241,0.12); border-color: rgba(99,102,241,0.35); }
+    .feat-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: .1rem; }
+    .feature-item span { font-size: .9rem; color: #c4cfe8; line-height: 1.5; }
+
+    /* ── ARCHITECTURE — vertical landscape rows ── */
+    #architecture { padding: 100px 0; background: linear-gradient(180deg, transparent, rgba(20,8,50,0.4) 50%, transparent); }
+    .arch-flow { display: flex; flex-direction: column; gap: 0; }
+    .arch-row {
+      display: flex; align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem 2rem;
+      gap: 1.5rem;
+      transition: border-color .25s, transform .25s, box-shadow .25s;
+      position: relative; overflow: hidden;
+    }
+    .arch-row::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(180deg, var(--blue), var(--purple));
+      border-radius: 3px 0 0 3px;
+    }
+    .arch-row:hover { border-color: rgba(99,102,241,0.5); transform: translateX(6px); box-shadow: 0 4px 30px rgba(99,102,241,0.15); }
+    .arch-connector {
+      display: flex; align-items: center; justify-content: center;
+      height: 28px; color: rgba(99,102,241,0.5); font-size: 1.2rem;
+      position: relative;
+    }
+    .arch-connector::before {
+      content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+      background: linear-gradient(180deg, rgba(99,102,241,0.4), rgba(139,92,246,0.4));
+    }
+    .arch-connector span { background: var(--dark); padding: 0 6px; position: relative; z-index: 1; font-size: .85rem; }
+    .arch-num-badge {
+      width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', monospace; font-size: .75rem; font-weight: 700; color: #fff;
+      box-shadow: 0 0 16px rgba(99,102,241,0.4);
+    }
+    .arch-row-icon { font-size: 2rem; flex-shrink: 0; width: 44px; text-align: center; }
+    .arch-row-content { flex: 1; }
+    .arch-row-title { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.05rem; color: #e2e8f0; letter-spacing: .04em; margin-bottom: .2rem; }
+    .arch-row-desc { font-size: .85rem; color: #64748b; line-height: 1.4; }
+    .arch-row-tag { flex-shrink: 0; font-family: 'Orbitron', monospace; font-size: .65rem; font-weight: 600; background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25); border-radius: 6px; padding: .3rem .7rem; color: var(--indigo); letter-spacing: .06em; white-space: nowrap; }
+
+    /* ── TECH STACK — vertical landscape rows ── */
+    #tech { padding: 100px 0; }
+    .tech-list { display: flex; flex-direction: column; gap: 0; }
+    .tech-row {
+      display: flex; align-items: center; gap: 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.3rem 2rem;
+      transition: border-color .25s, transform .25s, box-shadow .25s;
+      position: relative; overflow: hidden;
+    }
+    .tech-row::after {
+      content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(180deg, var(--purple), var(--blue));
+      border-radius: 0 3px 3px 0;
+    }
+    .tech-row:hover { border-color: rgba(99,102,241,0.5); transform: translateX(-6px); box-shadow: 0 4px 30px rgba(99,102,241,0.15); }
+    .tech-connector { display: flex; align-items: center; justify-content: center; height: 24px; }
+    .tech-connector::before { content: ''; display: block; height: 100%; width: 1px; background: linear-gradient(180deg, rgba(99,102,241,0.3), rgba(139,92,246,0.3)); margin: auto; }
+    .tech-row-emoji { font-size: 2.2rem; width: 48px; text-align: center; flex-shrink: 0; }
+    .tech-row-info { flex: 1; }
+    .tech-row-name { font-family: 'Orbitron', monospace; font-size: .9rem; font-weight: 700; color: #e2e8f0; letter-spacing: .06em; margin-bottom: .2rem; }
+    .tech-row-desc { font-size: .85rem; color: #64748b; line-height: 1.4; }
+    .tech-row-pill { flex-shrink: 0; font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; padding: .3rem .9rem; border-radius: 999px; white-space: nowrap; }
+    .pill-blue { background: rgba(58,143,255,0.12); border: 1px solid rgba(58,143,255,0.3); color: var(--blue); }
+    .pill-cyan { background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3); color: var(--cyan); }
+    .pill-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); color: var(--purple); }
+    .pill-pink { background: rgba(192,132,252,0.12); border: 1px solid rgba(192,132,252,0.3); color: var(--pink); }
+    .pill-indigo { background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3); color: var(--indigo); }
+
+    /* ── FUTURE SCOPE — bright numbers + animations ── */
+    #future { padding: 100px 0; background: linear-gradient(180deg, transparent, rgba(20,8,50,0.4) 50%, transparent); }
+    .future-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .future-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 2rem;
+      transition: border-color .3s, transform .3s, box-shadow .3s;
+      position: relative; overflow: hidden;
+    }
+    /* Animated gradient border sweep on hover */
+    .future-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(58,143,255,0.08), rgba(139,92,246,0.08));
+      opacity: 0; transition: opacity .3s;
+      border-radius: 16px;
+    }
+    .future-card::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--purple), var(--pink));
+      transform: scaleX(0); transform-origin: left; transition: transform .4s ease;
+    }
+    .future-card:hover::before { opacity: 1; }
+    .future-card:hover::after { transform: scaleX(1); }
+    .future-card:hover { border-color: rgba(99,102,241,0.5); transform: translateY(-6px); box-shadow: 0 16px 50px rgba(99,102,241,0.2); }
+
+    /* Bright animated number */
+    .future-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 3rem; font-weight: 900; line-height: 1;
+      margin-bottom: .8rem;
+      background: linear-gradient(135deg, var(--blue), var(--cyan), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 12px rgba(58,143,255,0.6));
+      animation: numPulse 3s ease-in-out infinite;
+      display: inline-block;
+    }
+    .future-card:nth-child(2) .future-num { animation-delay: .5s; }
+    .future-card:nth-child(3) .future-num { animation-delay: 1s; }
+    .future-card:nth-child(4) .future-num { animation-delay: 1.5s; }
+    .future-card:nth-child(5) .future-num { animation-delay: 2s; }
+    .future-card:nth-child(6) .future-num { animation-delay: 2.5s; }
+    @keyframes numPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(58,143,255,0.5)); }
+      50% { filter: drop-shadow(0 0 22px rgba(99,102,241,0.9)) drop-shadow(0 0 40px rgba(139,92,246,0.5)); }
+    }
+    /* Orbiting dot accent per card */
+    .future-card .orbit-dot {
+      position: absolute; top: 1.2rem; right: 1.2rem;
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid rgba(99,102,241,0.3);
+      animation: spin 8s linear infinite;
+    }
+    .future-card .orbit-dot::before {
+      content: ''; position: absolute; top: -3px; left: 50%;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 8px var(--cyan);
+      transform: translateX(-50%);
+    }
+    .future-card h3 { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.05rem; color: #e2e8f0; margin-bottom: .5rem; letter-spacing: .04em; }
+    .future-card p { font-size: .88rem; color: #64748b; line-height: 1.6; }
+
+    /* TEAM */
+    #team { padding: 100px 0 120px; }
+    .team-container { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 3rem; text-align: center; position: relative; overflow: hidden; }
+    .team-container::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(99,102,241,0.15) 0%, transparent 65%); pointer-events: none; }
+    .team-logo-wrap { margin-bottom: 1.5rem; }
+    .team-logo-wrap img {
+  width: 260px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 28px rgba(99,102,241,0.6));
+  animation: float 4s ease-in-out infinite;
+}
+    .team-name { font-family: 'Orbitron', monospace; font-size: 1.5rem; font-weight: 700; background: linear-gradient(90deg, var(--blue), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 2rem; }
+    .contact-grid { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+    .contact-card { background: rgba(99,102,241,0.07); border: 1px solid rgba(99,102,241,0.2); border-radius: 12px; padding: 1.3rem 2rem; min-width: 220px; transition: border-color .2s, background .2s; }
+    .contact-card:hover { border-color: rgba(99,102,241,0.45); background: rgba(99,102,241,0.12); }
+    .contact-name { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1rem; color: #e2e8f0; letter-spacing: .04em; margin-bottom: .3rem; }
+    .contact-phone { font-family: 'Orbitron', monospace; font-size: .78rem; color: var(--cyan); letter-spacing: .06em; }
+
+    footer { border-top: 1px solid var(--border); padding: 1.5rem 5vw; text-align: center; font-size: .78rem; color: #334155; font-family: 'Rajdhani', sans-serif; letter-spacing: .08em; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 700px) {
+      .problem-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .solution-box { padding: 1.8rem 1.2rem; }
+      .team-container { padding: 2rem 1.2rem; }
+      .arch-row-tag { display: none; }
+      .tech-row-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="stars"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <img src="images/ChatGPT Image Mar 11, 2026, 10_05_52 PM.png" alt="Code to the Moon" />
+    <span>Code to the Moon</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#tech">Tech</a></li>
+    <li><a href="#future">Future</a></li>
+    <li><a href="#team">Team</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+    Student Innovation Project
+  </div>
+  <span class="hero-acronym">AEGCS</span>
+  <h1 class="hero-title">Adaptive External Glare Control System</h1>
+  <p class="hero-tagline">An AI-powered, retrofittable glare mitigation system for safer night driving — no ECU modification required.</p>
+  <div class="hero-cta">
+    <a href="#solution" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      Explore System
+    </a>
+    <a href="#team" class="btn-outline">Meet the Team →</a>
+  </div>
+  <img src="images/ChatGPT Image Mar 11, 2026, 10_05_52 PM.png" alt="Rocket" style="width:100%;filter:drop-shadow(0 0 24px rgba(99,102,241,0.6))" />
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="problem-grid">
+      <div class="reveal">
+        <p class="section-label">⚠ The Challenge</p>
+        <h2 class="section-title">Night Driving Glare is a Silent Hazard</h2>
+        <div class="section-divider"></div>
+        <p style="color:#94a3b8;margin-bottom:1.5rem">Improper use of high-beam headlights is one of the most common — and preventable — causes of night-time road accidents. Many riders habitually leave high beams active in urban traffic, causing temporary blindness for oncoming drivers, especially on two-wheelers and budget vehicles.</p>
+        <p style="color:#94a3b8">Manual switching is inconsistent, unpredictable, and dependent on driver discipline. Existing solutions are expensive, factory-only, and inaccessible to the vast majority of road users.</p>
+      </div>
+      <div class="reveal" style="transition-delay:.15s">
+        <div class="stat-card"><div class="stat-icon red">🚨</div><p><strong>Temporary Blindness</strong>High beam glare can blind oncoming drivers for 5–10 seconds, creating a critical accident window.</p></div>
+        <div class="stat-card"><div class="stat-icon orange">🏍️</div><p><strong>Two-Wheeler Vulnerability</strong>Riders on motorcycles and scooters are most affected — lower ride height means headlights shine directly into their eyes.</p></div>
+        <div class="stat-card"><div class="stat-icon yellow">🔦</div><p><strong>Inconsistent Behavior</strong>Driver discipline varies widely; no enforcement mechanism exists for incorrect high-beam usage in traffic.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="container">
+    <p class="section-label reveal">💡 Our Approach</p>
+    <h2 class="section-title reveal">Proposed Solution</h2>
+    <div class="section-divider reveal"></div>
+    <div class="solution-box reveal">
+      <p class="solution-text">AEGCS is an <strong style="color:#e2e8f0">externally mountable</strong> device that can be retrofitted to any existing vehicle without modifying internal wiring or the ECU. A forward-facing camera continuously monitors the road for incoming vehicle headlights using computer vision-based glare estimation. When detected glare exceeds a predefined threshold, a servo-actuated mechanical shutter partially attenuates the host vehicle's outgoing beam — automatically and instantly.</p>
+      <ul class="feature-list">
+        <li class="feature-item"><span class="feat-icon">🤖</span><span><strong style="color:#e2e8f0">AI Glare Detection</strong><br/>Computer vision algorithms classify and estimate glare intensity in real time from camera feed.</span></li>
+        <li class="feature-item"><span class="feat-icon">⚙️</span><span><strong style="color:#e2e8f0">Servo Beam Attenuation</strong><br/>An SG90 servo motor controls a shutter that physically reduces beam intensity without cutting light entirely.</span></li>
+        <li class="feature-item"><span class="feat-icon">🔧</span><span><strong style="color:#e2e8f0">Retrofit-Ready Design</strong><br/>Clips onto existing headlight housings — no drilling, soldering, or wiring into the vehicle's electronics.</span></li>
+        <li class="feature-item"><span class="feat-icon">🛡️</span><span><strong style="color:#e2e8f0">Non-Intrusive</strong><br/>Zero ECU interaction. Works passively, preserving vehicle warranty and safety certifications.</span></li>
+        <li class="feature-item"><span class="feat-icon">🌙</span><span><strong style="color:#e2e8f0">Night-Optimised Vision</strong><br/>Threshold tuned for low-light conditions to avoid false positives from street lamps or reflections.</span></li>
+        <li class="feature-item"><span class="feat-icon">🚗</span><span><strong style="color:#e2e8f0">Universal Compatibility</strong><br/>Designed for two-wheelers and four-wheelers alike — broad accessibility across vehicle segments.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="container">
+    <p class="section-label reveal">🔩 System Design</p>
+    <h2 class="section-title reveal">System Architecture</h2>
+    <div class="section-divider reveal"></div>
+    <div class="arch-flow reveal">
+
+      <div class="arch-row">
+        <div class="arch-num-badge">01</div>
+        <div class="arch-row-icon">📷</div>
+        <div class="arch-row-content">
+          <div class="arch-row-title">Forward Camera</div>
+          <div class="arch-row-desc">Continuously captures the road scene ahead, streaming frames to the processing unit in real time.</div>
+        </div>
+        <div class="arch-row-tag">INPUT</div>
+      </div>
+      <div class="arch-connector"><span>↓</span></div>
+
+      <div class="arch-row">
+        <div class="arch-num-badge">02</div>
+        <div class="arch-row-icon">🧠</div>
+        <div class="arch-row-content">
+          <div class="arch-row-title">Python + OpenCV Processing</div>
+          <div class="arch-row-desc">Each frame is analysed using computer vision techniques — brightness thresholding, blob detection, and glare mapping.</div>
+        </div>
+        <div class="arch-row-tag">VISION</div>
+      </div>
+      <div class="arch-connector"><span>↓</span></div>
+
+      <div class="arch-row">
+        <div class="arch-num-badge">03</div>
+        <div class="arch-row-icon">📊</div>
+        <div class="arch-row-content">
+          <div class="arch-row-title">Glare Estimation & Threshold Check</div>
+          <div class="arch-row-desc">Computes a glare intensity score. If the score exceeds a calibrated threshold, a trigger signal is generated.</div>
+        </div>
+        <div class="arch-row-tag">LOGIC</div>
+      </div>
+      <div class="arch-connector"><span>↓</span></div>
+
+      <div class="arch-row">
+        <div class="arch-num-badge">04</div>
+        <div class="arch-row-icon">🔌</div>
+        <div class="arch-row-content">
+          <div class="arch-row-title">Serial Signal to Arduino</div>
+          <div class="arch-row-desc">Python sends a command over USB serial to the Arduino microcontroller with the desired shutter angle.</div>
+        </div>
+        <div class="arch-row-tag">COMMS</div>
+      </div>
+      <div class="arch-connector"><span>↓</span></div>
+
+      <div class="arch-row">
+        <div class="arch-num-badge">05</div>
+        <div class="arch-row-icon">⚙️</div>
+        <div class="arch-row-content">
+          <div class="arch-row-title">Servo Motor Actuation</div>
+          <div class="arch-row-desc">Arduino drives the SG90 servo to the specified angle, physically repositioning the beam shutter.</div>
+        </div>
+        <div class="arch-row-tag">ACTUATION</div>
+      </div>
+      <div class="arch-connector"><span>↓</span></div>
+
+      <div class="arch-row">
+        <div class="arch-num-badge">06</div>
+        <div class="arch-row-icon">💡</div>
+        <div class="arch-row-content">
+          <div class="arch-row-title">Beam Attenuation</div>
+          <div class="arch-row-desc">The shutter partially blocks outgoing light, reducing glare impact for the oncoming driver without disabling visibility.</div>
+        </div>
+        <div class="arch-row-tag">OUTPUT</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="tech">
+  <div class="container">
+    <p class="section-label reveal">🛠 Tools & Languages</p>
+    <h2 class="section-title reveal">Technology Stack</h2>
+    <div class="section-divider reveal"></div>
+    <div class="tech-list reveal">
+
+      <div class="tech-row">
+        <div class="tech-row-emoji">🐍</div>
+        <div class="tech-row-info">
+          <div class="tech-row-name">Python</div>
+          <div class="tech-row-desc">Core application logic, glare detection pipeline, serial communication with Arduino, and system orchestration.</div>
+        </div>
+        <div class="tech-row-pill pill-blue">Language</div>
+      </div>
+      <div class="tech-connector"></div>
+
+      <div class="tech-row">
+        <div class="tech-row-emoji">👁️</div>
+        <div class="tech-row-info">
+          <div class="tech-row-name">OpenCV</div>
+          <div class="tech-row-desc">Computer vision library powering real-time frame analysis, brightness mapping, and headlight blob detection.</div>
+        </div>
+        <div class="tech-row-pill pill-cyan">Library</div>
+      </div>
+      <div class="tech-connector"></div>
+
+      <div class="tech-row">
+        <div class="tech-row-emoji">⚡</div>
+        <div class="tech-row-info">
+          <div class="tech-row-name">Arduino</div>
+          <div class="tech-row-desc">Microcontroller that receives serial commands and generates precise PWM signals to control the servo motor angle.</div>
+        </div>
+        <div class="tech-row-pill pill-purple">Hardware</div>
+      </div>
+      <div class="tech-connector"></div>
+
+      <div class="tech-row">
+        <div class="tech-row-emoji">🔩</div>
+        <div class="tech-row-info">
+          <div class="tech-row-name">SG90 Servo Motor</div>
+          <div class="tech-row-desc">Lightweight 9g servo providing fast, precise angular control of the physical beam-attenuation shutter mechanism.</div>
+        </div>
+        <div class="tech-row-pill pill-pink">Actuator</div>
+      </div>
+      <div class="tech-connector"></div>
+
+      <div class="tech-row">
+        <div class="tech-row-emoji">🎥</div>
+        <div class="tech-row-info">
+          <div class="tech-row-name">Camera Module</div>
+          <div class="tech-row-desc">Forward-facing image sensor capturing road scenes and streaming live video to the OpenCV processing pipeline.</div>
+        </div>
+        <div class="tech-row-pill pill-indigo">Sensor</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FUTURE SCOPE -->
+<section id="future">
+  <div class="container">
+    <p class="section-label reveal">🚀 What's Next</p>
+    <h2 class="section-title reveal">Future Scope</h2>
+    <div class="section-divider reveal"></div>
+    <div class="future-grid">
+      <div class="future-card reveal">
+        <div class="orbit-dot"></div>
+        <div class="future-num">01</div>
+        <h3>Deep Learning Integration</h3>
+        <p>Replace threshold-based detection with a trained neural network for greater accuracy across varied weather, fog, and rain conditions.</p>
+      </div>
+      <div class="future-card reveal" style="transition-delay:.1s">
+        <div class="orbit-dot"></div>
+        <div class="future-num">02</div>
+        <h3>V2V Communication</h3>
+        <p>Vehicle-to-vehicle wireless signals for predictive beam adjustment before glare even reaches the camera — proactive rather than reactive.</p>
+      </div>
+      <div class="future-card reveal" style="transition-delay:.2s">
+        <div class="orbit-dot"></div>
+        <div class="future-num">03</div>
+        <h3>Adaptive Attenuation Zones</h3>
+        <p>Spatially-aware shuttering that dims only the portion of the beam aligned with an oncoming vehicle, preserving road visibility elsewhere.</p>
+      </div>
+      <div class="future-card reveal" style="transition-delay:.3s">
+        <div class="orbit-dot"></div>
+        <div class="future-num">04</div>
+        <h3>OEM Integration Path</h3>
+        <p>Collaborate with two-wheeler manufacturers to embed AEGCS natively into new headlight assemblies at a production cost under ₹500.</p>
+      </div>
+      <div class="future-card reveal" style="transition-delay:.4s">
+        <div class="orbit-dot"></div>
+        <div class="future-num">05</div>
+        <h3>Mobile Dashboard</h3>
+        <p>Bluetooth-connected app showing real-time glare events, system health, and usage statistics for fleet operators and safety audits.</p>
+      </div>
+      <div class="future-card reveal" style="transition-delay:.5s">
+        <div class="orbit-dot"></div>
+        <div class="future-num">06</div>
+        <h3>Government Compliance Module</h3>
+        <p>Logging and reporting engine to support traffic safety regulation enforcement and insurance incentive programmes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="container">
+    <p class="section-label reveal" style="text-align:center">👩‍💻 The Builders</p>
+    <h2 class="section-title reveal" style="text-align:center">Meet the Team</h2>
+    <div class="section-divider reveal" style="margin:0 auto 2.5rem"></div>
+    <div class="team-container reveal">
+      <div class="team-logo-wrap">
+        <img src="images/ChatGPT Image Mar 11, 2026, 10_05_52 PM.png" alt="Team Logo" />
+      </div>
+      <div class="team-name">Code to the Moon</div>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="contact-name">Fazia S</div>
+          <div class="contact-phone">+91 87541 47635</div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-name">Shepali Bhavath A N</div>
+          <div class="contact-phone">+91 93447 65820</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 Code to the Moon — AEGCS Student Innovation Project</span>
+</footer>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  els.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
